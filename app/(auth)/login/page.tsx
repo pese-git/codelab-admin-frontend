@@ -1,23 +1,30 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [email, setEmail] = useState("admin@codelab.local");
+  const auth = useAuth();
+  const [username, setUsername] = useState("testuser");
   const [password, setPassword] = useState("password");
+  const [localError, setLocalError] = useState<string | null>(null);
 
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    setLocalError(null);
 
-    if (!email || !password) {
+    if (!username || !password) {
+      setLocalError("Username and password are required");
       return;
     }
 
-    document.cookie = "admin_token=demo-admin-token; path=/; max-age=86400";
-    router.push("/admin/dashboard");
+    const result = await auth.login(username, password);
+    if (!result.success) {
+      setLocalError(result.error || "Login failed");
+    }
   };
+
+  const errorMessage = localError || auth.error;
 
   return (
     <div
@@ -25,7 +32,8 @@ export default function LoginPage() {
         minHeight: "100vh",
         display: "grid",
         placeItems: "center",
-        padding: 24
+        padding: 24,
+        background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
       }}
     >
       <form
@@ -33,49 +41,95 @@ export default function LoginPage() {
         style={{
           width: "100%",
           maxWidth: 420,
-          background: "var(--card)",
+          background: "#fff",
           borderRadius: 16,
-          padding: 24,
-          boxShadow: "0 12px 28px rgba(15, 23, 42, 0.08)"
+          padding: 32,
+          boxShadow: "0 20px 60px rgba(0, 0, 0, 0.3)"
         }}
       >
-        <h1 style={{ marginTop: 0 }}>Admin Login</h1>
-        <p style={{ color: "#475569" }}>MVP-заглушка. Подключите OAuth/JWT на следующем шаге.</p>
+        <h1 style={{ marginTop: 0, color: "#0f172a" }}>CodeLab Admin</h1>
+        <p style={{ color: "#64748b", marginBottom: 24 }}>Sign in to access the administration panel</p>
 
-        <label style={{ display: "grid", gap: 8, marginBottom: 12 }}>
-          <span>Email</span>
+        {errorMessage && (
+          <div
+            style={{
+              background: "#fee2e2",
+              border: "1px solid #fecaca",
+              color: "#991b1b",
+              padding: 12,
+              borderRadius: 8,
+              marginBottom: 16,
+              fontSize: 14
+            }}
+          >
+            {errorMessage}
+          </div>
+        )}
+
+        <label style={{ display: "grid", gap: 8, marginBottom: 16 }}>
+          <span style={{ fontWeight: 500, color: "#1e293b" }}>Username</span>
           <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            type="email"
-            style={{ padding: 10, borderRadius: 8, border: "1px solid #cbd5e1" }}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            type="text"
+            placeholder="testuser"
+            disabled={auth.isLoading}
+            style={{
+              padding: 12,
+              borderRadius: 8,
+              border: "1px solid #e2e8f0",
+              fontSize: 14,
+              opacity: auth.isLoading ? 0.6 : 1
+            }}
           />
         </label>
 
-        <label style={{ display: "grid", gap: 8, marginBottom: 16 }}>
-          <span>Password</span>
+        <label style={{ display: "grid", gap: 8, marginBottom: 24 }}>
+          <span style={{ fontWeight: 500, color: "#1e293b" }}>Password</span>
           <input
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             type="password"
-            style={{ padding: 10, borderRadius: 8, border: "1px solid #cbd5e1" }}
+            placeholder="••••••••"
+            disabled={auth.isLoading}
+            style={{
+              padding: 12,
+              borderRadius: 8,
+              border: "1px solid #e2e8f0",
+              fontSize: 14,
+              opacity: auth.isLoading ? 0.6 : 1
+            }}
           />
         </label>
 
         <button
           type="submit"
+          disabled={auth.isLoading}
           style={{
             width: "100%",
             border: 0,
-            background: "var(--accent)",
+            background: auth.isLoading ? "#cbd5e1" : "#667eea",
             color: "white",
             borderRadius: 10,
             padding: "12px 14px",
-            cursor: "pointer"
+            cursor: auth.isLoading ? "wait" : "pointer",
+            fontWeight: 500,
+            fontSize: 16,
+            transition: "background 0.2s"
           }}
         >
-          Sign in
+          {auth.isLoading ? "Signing in..." : "Sign in"}
         </button>
+
+        <hr style={{ margin: "20px 0", border: "none", borderTop: "1px solid #e2e8f0" }} />
+
+        <p style={{ color: "#64748b", fontSize: 12, marginBottom: 0 }}>
+          <strong>Demo credentials:</strong>
+          <br />
+          Username: <code style={{ background: "#f1f5f9", padding: "2px 6px", borderRadius: 4 }}>testuser</code>
+          <br />
+          Password: <code style={{ background: "#f1f5f9", padding: "2px 6px", borderRadius: 4 }}>password</code>
+        </p>
       </form>
     </div>
   );

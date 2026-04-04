@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 const menu = [
   { href: "/admin/dashboard", label: "Dashboard" },
@@ -12,7 +13,7 @@ const menu = [
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const auth = useAuth();
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "240px 1fr", minHeight: "100vh" }}>
@@ -26,30 +27,41 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               style={{
                 background: pathname === item.href ? "#12305b" : "transparent",
                 borderRadius: 8,
-                padding: "10px 12px"
+                padding: "10px 12px",
+                color: "inherit",
+                textDecoration: "none",
+                transition: "background 0.2s"
               }}
             >
               {item.label}
             </Link>
           ))}
         </nav>
+
+        {auth.user && (
+          <div style={{ marginTop: 20, padding: 12, background: "#1e3a5f", borderRadius: 8, fontSize: 12 }}>
+            <div style={{ color: "#94a3b8", marginBottom: 4 }}>Logged in as:</div>
+            <div style={{ color: "#f1f5f9", wordBreak: "break-all" }}>{auth.user.sub.substring(0, 8)}...</div>
+          </div>
+        )}
+
         <button
-          onClick={() => {
-            document.cookie = "admin_token=; Max-Age=0; path=/";
-            router.push("/login");
-          }}
+          onClick={() => auth.logout()}
+          disabled={auth.isLoading}
           style={{
             marginTop: 20,
             width: "100%",
             border: 0,
-            background: "#b91c1c",
+            background: auth.isLoading ? "#7f1d1d" : "#b91c1c",
             color: "white",
             borderRadius: 8,
             padding: "10px 12px",
-            cursor: "pointer"
+            cursor: auth.isLoading ? "wait" : "pointer",
+            fontWeight: 500,
+            transition: "background 0.2s"
           }}
         >
-          Logout
+          {auth.isLoading ? "..." : "Logout"}
         </button>
       </aside>
 

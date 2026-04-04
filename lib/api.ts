@@ -30,9 +30,29 @@ const usersSchema = z.array(
   })
 );
 
+/**
+ * Получить access token из localStorage или cookies
+ */
+function getAccessToken(): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  return localStorage.getItem("auth_access_token");
+}
+
 async function requestJson<T>(path: string, token?: string): Promise<T> {
+  const accessToken = token || getAccessToken();
+  
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (accessToken) {
+    headers["Authorization"] = `Bearer ${accessToken}`;
+  }
+
   const response = await fetch(`${BASE_URL}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {}
+    headers,
   });
 
   if (!response.ok) {
