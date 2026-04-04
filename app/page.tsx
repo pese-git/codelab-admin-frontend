@@ -1,5 +1,14 @@
-import { redirect } from "next/navigation";
+'use client';
 
-export default function HomePage() {
-  redirect("/admin/dashboard");
+/**
+ * Главная страница административной панели
+ * Отображает приветствие и краткую информацию о системе
+ */
+export default function Home() {
+  return (
+    <main style={{ padding: '20px' }}>
+      <h1>Панель управления Codelab</h1>
+      <p>Добро пожаловать в административную панель</p>
+    </main>
+  );
 }

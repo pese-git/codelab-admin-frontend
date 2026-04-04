@@ -1,18 +1,22 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "CodeLab Admin",
-  description: "Administration console for CodeLab services"
+  title: 'Codelab Admin',
+  description: 'Административная панель управления системой Codelab',
 };
 
+/**
+ * Корневой layout приложения
+ * Определяет общую структуру HTML документа
+ */
 export default function RootLayout({
-  children
-}: Readonly<{
+  children,
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en">
+    <html lang="ru">
       <body>{children}</body>
     </html>
   );
