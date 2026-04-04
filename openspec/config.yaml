@@ -1,20 +1,129 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+# Project context
+context: |
+  # CodeLab Admin Frontend - Административная панель управления
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  ## Tech Stack
+  - Framework: Next.js 15.5.6 (React 19.1.1)
+  - UI Library: Ant Design 5.27.0
+  - State Management: TanStack React Query 5.90.2
+  - Validation: Zod 4.1.11
+  - Language: TypeScript 5.9.3
+  - Styling: CSS (Global) + Ant Design theme
+
+  ## Architecture
+  - Next.js app directory (pages + server/client components)
+  - API routes for backend proxying (optional)
+  - Middleware for auth protection
+  - React Query for server state management
+  - Zod for input validation
+
+  ## Key Features
+  - User Management (CRUD, sessions, password reset)
+  - LLM Providers Management (config, testing, usage stats)
+  - Dashboard & Analytics (overview, metrics, costs)
+  - Audit Log (event logging, search, filtering)
+  - System Configuration (rate limiting, email, logging)
+
+  ## Security
+  - JWT Bearer Token (RS256) from codelab-auth-service
+  - HttpOnly cookies for token storage
+  - Role-Based Access Control (RBAC)
+  - OAuth2 flow with refresh token rotation
+  - Input validation with Zod
+  - CSRF protection (SameSite cookies)
+  - XSS protection (React escaping, CSP headers)
+
+  ## API Integration
+  - Auth Service: http://auth-service:8003 (user management)
+  - Core Service: http://core-service:8001 (LLM, audit, analytics)
+
+  ## Code Conventions
+  - Use TypeScript strict mode
+  - Export types explicitly (avoid any)
+  - Component naming: PascalCase
+  - File naming: kebab-case (except components: PascalCase.tsx)
+  - Use React.memo for expensive components
+  - Implement proper error handling
+  - Follow Ant Design patterns and components
+  - Use Zod for all form validation
+  - Implement proper accessibility (WCAG 2.1 AA)
+
+  ## Component Organization
+  - /components/layout - Shell, Header, Sidebar
+  - /components/tables - Data tables (Users, Providers, Audit)
+  - /components/forms - Input forms (User, Provider, Settings)
+  - /components/charts - Data visualization
+  - /components/common - Reusable UI elements
+  - /components/dialogs - Modals and dialogs
+  - /lib/api - API client layer
+  - /lib/hooks - React hooks
+  - /lib/types - TypeScript interfaces
+  - /lib/utils - Helper functions
+
+  ## Database & Persistence
+  - No local database (frontend only)
+  - All state from backend APIs
+  - React Query for caching and synchronization
+  - localStorage for UI preferences (filters, theme)
+
+  ## Testing Strategy
+  - Unit tests: Jest + React Testing Library (70% coverage minimum)
+  - Integration tests: React Query + Mock Service Worker
+  - E2E tests: Playwright (5+ user journeys)
+  - Security testing: OWASP checks, dependency scanning
+
+  ## Performance Targets
+  - Page load < 2 seconds
+  - API response < 500ms (p95)
+  - First Contentful Paint < 1.5s
+  - Interactive page < 2s
+
+  ## Deployment
+  - Docker containerization (Node.js 18-alpine base)
+  - Kubernetes deployment with 2+ replicas
+  - Environment variables for configuration
+  - HTTPS only in production
+
+# Per-artifact rules
+rules:
+  specification:
+    - Start with clear problem statement
+    - Include architecture diagrams where helpful
+    - Define clear success criteria
+    - Cover both functional and non-functional requirements
+    - Include implementation guidelines
+    - Add security considerations
+    - Provide examples and use cases
+    - Link to related specifications
+
+  api-integration:
+    - Document all endpoints with methods, paths, parameters
+    - Include request and response examples
+    - Document error responses with status codes
+    - Specify authentication/authorization requirements
+    - Include TypeScript types for all responses
+    - Document rate limiting and retry logic
+    - Provide example client implementations
+    - Cover error handling patterns
+
+  components-library:
+    - Document each component with clear purpose
+    - Include props interface with descriptions
+    - Provide usage examples
+    - List dependencies (Ant Design, etc.)
+    - Document behavior and interactions
+    - Include accessibility notes
+    - Specify TypeScript types
+    - Link to related components
+
+  security:
+    - Cover authentication, authorization, encryption
+    - Document token management and rotation
+    - Include protection against OWASP Top 10
+    - Document secrets management
+    - Include audit logging requirements
+    - Provide security headers configuration
+    - Include incident response procedures
+    - Link to security testing methods
