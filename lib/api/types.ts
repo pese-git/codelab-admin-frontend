@@ -1,25 +1,38 @@
+// Re-export from types/index.ts for backward compatibility
+export type {
+  User,
+  Session,
+  AuditLogEntry,
+  LLMProvider,
+  Project,
+  LoginRequest,
+  LoginResponse,
+  RefreshTokenRequest,
+  CreateUserRequest,
+  UpdateUserRequest,
+  CreateLLMProviderRequest,
+  UpdateLLMProviderRequest,
+  PaginationParams,
+  PaginatedResponse,
+  UsersFilterParams,
+  AuditLogFilterParams,
+  JWTClaims,
+  APIError,
+} from './types/index';
+
+export {
+  UserRole,
+  LLMProviderType,
+  AuthenticationError,
+  AuthorizationError,
+  ValidationError,
+} from './types/index';
+
+// Legacy type aliases for backward compatibility
 export type ApiError = {
   status: number;
   message: string;
   details?: unknown;
-};
-
-export type PaginatedResponse<T> = {
-  data: T[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
-  };
-};
-
-export type User = {
-  id: string;
-  email: string;
-  username: string;
-  status: 'active' | 'inactive' | 'suspended' | 'deleted';
-  last_login_at: string | null;
 };
 
 export type Provider = {

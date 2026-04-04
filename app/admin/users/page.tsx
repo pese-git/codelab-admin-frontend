@@ -4,7 +4,7 @@ import { Alert, Card, Input, Space, Table, Tag, Typography } from 'antd';
 import { useState } from 'react';
 import { useUsers } from '@/lib/hooks/useUsers';
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null | undefined) {
   if (!value) {
     return '-';
   }

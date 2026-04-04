@@ -1,5 +1,8 @@
 'use client';
 
+import { JWTClaims, UserRole } from '@/lib/api/types';
+import { parseJWT, isTokenExpired, getTokenExpiresIn } from './jwt-utils';
+
 type OAuthTokenResponse = {
   access_token: string;
   token_type: string;
@@ -11,6 +14,7 @@ type OAuthTokenResponse = {
 let accessToken: string | null = null;
 let refreshToken: string | null = null;
 let refreshPromise: Promise<string> | null = null;
+let refreshIfNeededTimeout: ReturnType<typeof setTimeout> | null = null;
 
 const CLIENT_ID = 'codelab-admin';
 const OAUTH_SCOPE = process.env.NEXT_PUBLIC_AUTH_SCOPE || '';
@@ -120,7 +124,102 @@ export async function refreshAccessToken() {
   }
 }
 
+/**
+ * Получить claims из JWT токена
+ */
+export function getClaims(): JWTClaims | null {
+  const token = getAccessToken();
+  if (!token) return null;
+  return parseJWT(token);
+}
+
+/**
+ * Получить роли пользователя из токена
+ */
+export function getUserRoles(): UserRole[] {
+  const claims = getClaims();
+  return claims?.roles || [];
+}
+
+/**
+ * Проверить есть ли у пользователя указанная роль
+ */
+export function hasRole(role: UserRole): boolean {
+  return getUserRoles().includes(role);
+}
+
+/**
+ * Проверить есть ли у пользователя хотя бы одна из указанных ролей
+ */
+export function hasAnyRole(roles: UserRole[]): boolean {
+  const userRoles = getUserRoles();
+  return roles.some((role) => userRoles.includes(role));
+}
+
+/**
+ * Проверить есть ли у пользователя указанное разрешение
+ */
+export function hasPermission(permission: string): boolean {
+  const claims = getClaims();
+  return claims?.permissions.includes(permission) || false;
+}
+
+/**
+ * Проверить аутентифицирован ли пользователь
+ */
+export function isAuthenticated(): boolean {
+  const token = getAccessToken();
+  if (!token) return false;
+  return !isTokenExpired(token);
+}
+
+/**
+ * Проактивно обновить токен если он близко к истечению
+ */
+export async function refreshIfNeeded(): Promise<void> {
+  const token = getAccessToken();
+  if (!token) return;
+
+  const expiresIn = getTokenExpiresIn(token);
+  const REFRESH_THRESHOLD = 5 * 60 * 1000; // 5 minutes
+
+  if (expiresIn < REFRESH_THRESHOLD && expiresIn > 0) {
+    // Очистить предыдущий таймаут если он был
+    if (refreshIfNeededTimeout) {
+      clearTimeout(refreshIfNeededTimeout);
+    }
+
+    try {
+      await refreshAccessToken();
+      // Запланировать следующую проверку через 1 минуту
+      refreshIfNeededTimeout = setTimeout(refreshIfNeeded, 60 * 1000);
+    } catch (error) {
+      console.error('Ошибка обновления токена:', error);
+      clearAuthState();
+      throw error;
+    }
+  } else if (expiresIn > 0) {
+    // Запланировать проверку на 5 минут до истечения
+    const checkAfter = Math.max(0, expiresIn - REFRESH_THRESHOLD);
+    if (refreshIfNeededTimeout) {
+      clearTimeout(refreshIfNeededTimeout);
+    }
+    refreshIfNeededTimeout = setTimeout(refreshIfNeeded, checkAfter);
+  }
+}
+
+/**
+ * Очистить таймаут обновления токена
+ */
+export function clearRefreshTimeout(): void {
+  if (refreshIfNeededTimeout) {
+    clearTimeout(refreshIfNeededTimeout);
+    refreshIfNeededTimeout = null;
+  }
+}
+
 export async function logout() {
   clearAuthState();
+  clearRefreshTimeout();
   await fetch('/api/auth/session', { method: 'DELETE' });
 }
