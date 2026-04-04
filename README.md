@@ -2,9 +2,21 @@
 
 Административная панель управления системой Codelab.
 
+## Текущий статус
+
+Реализован базовый MVP-каркас:
+- `/login` - страница входа
+- `/admin/dashboard` - обзор метрик
+- `/admin/users` - каркас управления пользователями
+- `/admin/llm-providers` - каркас управления провайдерами
+- `/admin/audit-log` - каркас журнала событий
+- `/admin/settings` - каркас настроек
+
+Маршруты `/admin/*` защищены middleware-проверкой cookie `access_token`.
+
 ## Требования
 
-- Node.js 18 или выше
+- Node.js 22 или выше
 - npm или yarn
 
 ## Установка
@@ -56,6 +68,8 @@ cp .env.example .env
 Обязательные переменные окружения:
 - `NEXT_PUBLIC_API_URL` - URL бэкэнд API
 - `NEXT_PUBLIC_AUTH_URL` - URL сервиса аутентификации
+- `NEXT_PUBLIC_AUTH_TOKEN_PATH` - путь до OAuth token endpoint
+- `NEXT_PUBLIC_AUTH_SCOPE` - OAuth scope (опционально, по умолчанию пустой)
 
 ## Используемые технологии
 

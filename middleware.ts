@@ -1,11 +1,20 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-/**
- * Middleware для обработки запросов
- * Здесь можно добавить проверку аутентификации, логирование и другую логику
- */
 export function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const accessToken = request.cookies.get('access_token')?.value;
+
+  if (pathname.startsWith('/admin') && !accessToken) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('next', `${pathname}${search}`);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (pathname === '/login' && accessToken) {
+    return NextResponse.redirect(new URL('/admin/dashboard', request.url));
+  }
+
   return NextResponse.next();
 }
 
