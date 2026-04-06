@@ -236,9 +236,12 @@ export interface JWTClaims {
   email: string;
   username: string;
   roles: UserRole[];
+  scopes: string[]; // permissions/scopes
   permissions: string[];
   exp: number;
   iat: number;
+  iss: string; // issuer
+  aud: string; // audience
 }
 
 // ============================================================================

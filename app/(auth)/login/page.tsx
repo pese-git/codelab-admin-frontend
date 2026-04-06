@@ -1,9 +1,8 @@
 'use client';
 
 import { Alert, Button, Card, Form, Input, Typography } from 'antd';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { authClient } from '@/lib/api/auth-client';
+import { useAuth } from '@/lib/auth/auth-context';
 
 type LoginForm = {
   username: string;
@@ -13,7 +12,7 @@ type LoginForm = {
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
+  const { login } = useAuth();
 
   const onFinish = async (values: LoginForm) => {
     setLoading(true);
@@ -24,9 +23,27 @@ export default function LoginPage() {
         throw new Error('Введите username и пароль');
       }
 
-      await authClient.login(values.username, values.password);
-      const nextPath = new URLSearchParams(window.location.search).get('next') || '/admin/dashboard';
-      router.push(nextPath);
+      // Получаем токен через OAuth2 password grant
+      const response = await fetch('/api/auth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          grant_type: 'password',
+          client_id: 'codelab-admin',
+          username: values.username,
+          password: values.password,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error_description || 'Ошибка авторизации');
+      }
+
+      const data = await response.json();
+
+      // Сохраняем токен через AuthContext
+      await login(data.access_token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ошибка входа');
     } finally {
@@ -49,7 +66,7 @@ export default function LoginPage() {
             <Input autoComplete="username" placeholder="admin" />
           </Form.Item>
 
-          <Form.Item label="Пароль" name="password" rules={[{ required: true, min: 6 }]}>
+          <Form.Item label="Пароль" name="password" rules={[{ required: true, min: 5 }]}>
             <Input.Password autoComplete="current-password" placeholder="Введите пароль" />
           </Form.Item>
 

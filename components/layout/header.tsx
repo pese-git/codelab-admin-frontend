@@ -1,15 +1,17 @@
 'use client';
 
-import { Button, Dropdown, Layout, Space, Typography } from 'antd';
+import { Avatar, Dropdown, Layout, Space, Typography } from 'antd';
+import { LogoutOutlined, UserOutlined } from '@ant-design/icons';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { authClient } from '@/lib/api/auth-client';
+import { usePathname } from 'next/navigation';
+import { useAuth } from '@/lib/auth/auth-context';
+import type { MenuProps } from 'antd';
 
 const { Header: AntHeader } = Layout;
 
 export function Header() {
   const pathname = usePathname();
-  const router = useRouter();
+  const { user, logout } = useAuth();
 
   const title =
     pathname === '/admin/dashboard'
@@ -24,18 +26,16 @@ export function Header() {
               ? 'Settings'
               : 'Admin';
 
-  const menuItems = [
+  const menuItems: MenuProps['items'] = [
     {
       key: 'home',
       label: <Link href="/">Главная</Link>,
     },
     {
       key: 'logout',
+      icon: <LogoutOutlined />,
       label: 'Выйти',
-      onClick: async () => {
-        await authClient.logout();
-        router.push('/login');
-      },
+      onClick: logout,
     },
   ];
 
@@ -46,7 +46,10 @@ export function Header() {
           {title}
         </Typography.Title>
         <Dropdown menu={{ items: menuItems }} trigger={['click']}>
-          <Button>Admin</Button>
+          <Space style={{ cursor: 'pointer' }}>
+            <Avatar icon={<UserOutlined />} />
+            <Typography.Text>{user?.username || user?.email || 'User'}</Typography.Text>
+          </Space>
         </Dropdown>
       </Space>
     </AntHeader>

@@ -10,7 +10,7 @@ import { UserRole, LLMProviderType } from '@/lib/api/types';
  */
 export const loginSchema = z.object({
   username: z.string().min(3, 'Имя пользователя должно содержать минимум 3 символа'),
-  password: z.string().min(8, 'Пароль должен содержать минимум 8 символов'),
+  password: z.string().min(5, 'Пароль должен содержать минимум 5 символов'),
 });
 
 /**

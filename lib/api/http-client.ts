@@ -1,5 +1,4 @@
 import type { ApiError } from './types';
-import { getAccessToken, refreshAccessToken } from '@/lib/auth/client-auth';
 
 type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
@@ -8,7 +7,6 @@ type RequestOptions = {
   body?: unknown;
   headers?: HeadersInit;
   signal?: AbortSignal;
-  retryOnAuthError?: boolean;
 };
 
 export class HttpClient {
@@ -31,8 +29,7 @@ export class HttpClient {
   }
 
   private async request<T>(path: string, options: RequestOptions): Promise<T> {
-    const { method = 'GET', body, headers, signal, retryOnAuthError = true } = options;
-    const token = getAccessToken();
+    const { method = 'GET', body, headers, signal } = options;
 
     const response = await fetch(`${this.baseUrl}${path}`, {
       method,
@@ -40,24 +37,10 @@ export class HttpClient {
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
       },
       signal,
     });
-
-    if (response.status === 401 && retryOnAuthError) {
-      const newToken = await refreshAccessToken();
-
-      return this.request<T>(path, {
-        ...options,
-        retryOnAuthError: false,
-        headers: {
-          ...headers,
-          Authorization: `Bearer ${newToken}`,
-        },
-      });
-    }
 
     if (!response.ok) {
       let payload: unknown;

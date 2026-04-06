@@ -8,16 +8,11 @@ import type {
   UpdateUserRequest,
   AuditLogFilterParams,
 } from './types';
-import { loginWithPassword, logout, refreshAccessToken } from '@/lib/auth/client-auth';
 
 const authBaseUrl = process.env.NEXT_PUBLIC_AUTH_URL || 'http://localhost:8003';
 const authHttpClient = new HttpClient(authBaseUrl);
 
 export const authClient = {
-  login: loginWithPassword,
-  refresh: refreshAccessToken,
-  logout,
-
   /**
    * Получить список пользователей с фильтрацией и пагинацией
    */
