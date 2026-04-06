@@ -43,21 +43,18 @@ export async function middleware(request: NextRequest) {
         audience: 'codelab-api',
       });
       
-      // Проверка scopes - требуется admin:read для всех admin роутов
-      const scopes = (payload.scopes as string[]) || [];
-      if (!scopes.includes('admin:read')) {
-        console.warn('Missing required scope: admin:read');
-        return NextResponse.redirect(new URL('/forbidden', request.url));
-      }
-      
-      // Дополнительная проверка ролей (опционально)
+      // Проверка ролей - требуется роль admin или super_admin
       const roles = (payload.roles as string[]) || [];
+      
       const hasAdminRole = roles.some(role => 
         ['admin', 'super_admin'].includes(role)
       );
       
       if (!hasAdminRole) {
-        console.warn('User does not have admin role');
+        console.warn('Access denied: user does not have admin role', {
+          userId: payload.sub,
+          roles: roles,
+        });
         return NextResponse.redirect(new URL('/forbidden', request.url));
       }
       
