@@ -10,11 +10,12 @@ import {
   Card,
   Divider,
   message,
+  Spin,
 } from 'antd';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { UserRole } from '@/lib/api/types';
+import { useRoles, transformRolesToSelectOptions } from '@/lib/hooks';
 import './user-form.css';
 
 const userFormSchema = z
@@ -64,6 +65,9 @@ export function UserForm({
   onSubmit,
   onCancel,
 }: UserFormProps) {
+  // Загружаем доступные роли из API
+  const { data: roles, isLoading: rolesLoading, error: rolesError } = useRoles();
+
   const {
     control,
     handleSubmit,
@@ -77,7 +81,8 @@ export function UserForm({
     },
   });
 
-
+  // Преобразуем роли в опции для Select
+  const rolesOptions = roles ? transformRolesToSelectOptions(roles) : [];
 
   const onSubmitHandler = async (data: UserFormData) => {
     try {
@@ -90,167 +95,174 @@ export function UserForm({
     }
   };
 
+  // Показываем ошибку загрузки ролей
+  if (rolesError) {
+    return (
+      <Card className="user-form-card">
+        <div style={{ color: 'red', padding: '20px' }}>
+          Ошибка при загрузке ролей: {rolesError instanceof Error ? rolesError.message : 'Unknown error'}
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card className="user-form-card">
-      <Form layout="vertical" onFinish={handleSubmit(onSubmitHandler)}>
-        <div className="form-section">
-          <h3 className="form-section-title">Basic Information</h3>
-          <Divider />
-
-          <Form.Item
-            label="Email"
-            required
-            validateStatus={errors.email ? 'error' : ''}
-            help={errors.email?.message}
-          >
-            <Controller
-              name="email"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  type="email"
-                  placeholder="user@example.com"
-                  {...field}
-                  disabled={mode === 'edit'}
-                />
-              )}
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Username"
-            required
-            validateStatus={errors.username ? 'error' : ''}
-            help={errors.username?.message}
-          >
-            <Controller
-              name="username"
-              control={control}
-              render={({ field }) => (
-                <Input placeholder="john_doe" {...field} />
-              )}
-            />
-          </Form.Item>
-
-          <Form.Item
-            label="Full Name"
-            validateStatus={errors.full_name ? 'error' : ''}
-            help={errors.full_name?.message}
-          >
-            <Controller
-              name="full_name"
-              control={control}
-              render={({ field }) => (
-                <Input placeholder="John Doe" {...field} />
-              )}
-            />
-          </Form.Item>
-        </div>
-
-        {mode === 'create' && (
+      <Spin spinning={rolesLoading} tip="Загрузка ролей...">
+        <Form layout="vertical" onFinish={handleSubmit(onSubmitHandler)}>
           <div className="form-section">
-            <h3 className="form-section-title">Security</h3>
+            <h3 className="form-section-title">Basic Information</h3>
             <Divider />
 
             <Form.Item
-              label="Password"
+              label="Email"
               required
-              validateStatus={errors.password ? 'error' : ''}
-              help={errors.password?.message}
+              validateStatus={errors.email ? 'error' : ''}
+              help={errors.email?.message}
             >
               <Controller
-                name="password"
+                name="email"
                 control={control}
                 render={({ field }) => (
-                  <Input.Password
-                    placeholder="••••••••"
+                  <Input
+                    type="email"
+                    placeholder="user@example.com"
                     {...field}
-                    value={field.value || ''}
+                    disabled={mode === 'edit'}
                   />
                 )}
               />
             </Form.Item>
 
             <Form.Item
-              label="Confirm Password"
+              label="Username"
               required
-              validateStatus={errors.confirm_password ? 'error' : ''}
-              help={errors.confirm_password?.message}
+              validateStatus={errors.username ? 'error' : ''}
+              help={errors.username?.message}
             >
               <Controller
-                name="confirm_password"
+                name="username"
                 control={control}
                 render={({ field }) => (
-                  <Input.Password
-                    placeholder="••••••••"
+                  <Input placeholder="john_doe" {...field} />
+                )}
+              />
+            </Form.Item>
+
+            <Form.Item
+              label="Full Name"
+              validateStatus={errors.full_name ? 'error' : ''}
+              help={errors.full_name?.message}
+            >
+              <Controller
+                name="full_name"
+                control={control}
+                render={({ field }) => (
+                  <Input placeholder="John Doe" {...field} />
+                )}
+              />
+            </Form.Item>
+          </div>
+
+          {mode === 'create' && (
+            <div className="form-section">
+              <h3 className="form-section-title">Security</h3>
+              <Divider />
+
+              <Form.Item
+                label="Password"
+                required
+                validateStatus={errors.password ? 'error' : ''}
+                help={errors.password?.message}
+              >
+                <Controller
+                  name="password"
+                  control={control}
+                  render={({ field }) => (
+                    <Input.Password
+                      placeholder="••••••••"
+                      {...field}
+                      value={field.value || ''}
+                    />
+                  )}
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Confirm Password"
+                required
+                validateStatus={errors.confirm_password ? 'error' : ''}
+                help={errors.confirm_password?.message}
+              >
+                <Controller
+                  name="confirm_password"
+                  control={control}
+                  render={({ field }) => (
+                    <Input.Password
+                      placeholder="••••••••"
+                      {...field}
+                      value={field.value || ''}
+                    />
+                  )}
+                />
+              </Form.Item>
+            </div>
+          )}
+
+          <div className="form-section">
+            <h3 className="form-section-title">Roles & Permissions</h3>
+            <Divider />
+
+            <Form.Item
+              label="Roles"
+              validateStatus={errors.roles ? 'error' : ''}
+              help={errors.roles?.message}
+            >
+              <Controller
+                name="roles"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    mode="multiple"
+                    placeholder="Select roles"
                     {...field}
-                    value={field.value || ''}
+                    options={rolesOptions}
+                  />
+                )}
+              />
+            </Form.Item>
+
+            <Form.Item label="Status">
+              <Controller
+                name="is_active"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    options={[
+                      { label: 'Active', value: true },
+                      { label: 'Inactive', value: false },
+                    ]}
                   />
                 )}
               />
             </Form.Item>
           </div>
-        )}
 
-        <div className="form-section">
-          <h3 className="form-section-title">Roles & Permissions</h3>
-          <Divider />
-
-          <Form.Item
-            label="Roles"
-            validateStatus={errors.roles ? 'error' : ''}
-            help={errors.roles?.message}
-          >
-            <Controller
-              name="roles"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  mode="multiple"
-                  placeholder="Select roles"
-                  {...field}
-                  options={[
-                    { label: 'System Admin', value: UserRole.SYSTEM_ADMIN },
-                    { label: 'User Manager', value: UserRole.USER_MANAGER },
-                    { label: 'LLM Manager', value: UserRole.LLM_MANAGER },
-                    { label: 'Audit Viewer', value: UserRole.AUDIT_VIEWER },
-                    { label: 'Finance Viewer', value: UserRole.FINANCE_VIEWER },
-                  ]}
-                />
-              )}
-            />
-          </Form.Item>
-
-          <Form.Item label="Status">
-            <Controller
-              name="is_active"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  {...field}
-                  options={[
-                    { label: 'Active', value: true },
-                    { label: 'Inactive', value: false },
-                  ]}
-                />
-              )}
-            />
-          </Form.Item>
-        </div>
-
-        <Form.Item style={{ marginTop: '24px' }}>
-          <Space>
-            <Button type="primary" htmlType="submit" loading={loading}>
-              {mode === 'create' ? 'Create User' : 'Update User'}
-            </Button>
-            {onCancel && (
-              <Button onClick={onCancel} disabled={loading}>
-                Cancel
+          <Form.Item style={{ marginTop: '24px' }}>
+            <Space>
+              <Button type="primary" htmlType="submit" loading={loading || rolesLoading}>
+                {mode === 'create' ? 'Create User' : 'Update User'}
               </Button>
-            )}
-          </Space>
-        </Form.Item>
-      </Form>
+              {onCancel && (
+                <Button onClick={onCancel} disabled={loading || rolesLoading}>
+                  Cancel
+                </Button>
+              )}
+            </Space>
+          </Form.Item>
+        </Form>
+      </Spin>
     </Card>
   );
 }

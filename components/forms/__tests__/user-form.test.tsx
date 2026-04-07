@@ -177,7 +177,7 @@ describe('UserForm', () => {
           email: 'user@example.com',
           username: 'user_name',
           full_name: 'John Doe',
-          roles: [UserRole.SYSTEM_ADMIN],
+          roles: [UserRole.ADMIN],
           is_active: true,
         }}
         onSubmit={jest.fn()}

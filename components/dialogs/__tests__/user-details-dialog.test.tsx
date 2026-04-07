@@ -10,7 +10,7 @@ const mockUser: User = {
   full_name: 'John Doe',
   is_active: true,
   is_email_confirmed: true,
-  roles: [UserRole.SYSTEM_ADMIN],
+  roles: [UserRole.ADMIN],
   created_at: '2024-01-01T00:00:00Z',
   updated_at: '2024-01-01T00:00:00Z',
   status: 'active',

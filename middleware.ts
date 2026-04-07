@@ -43,11 +43,11 @@ export async function middleware(request: NextRequest) {
         audience: process.env.NEXT_PUBLIC_JWT_AUDIENCE || 'codelab-api',
       });
       
-      // Проверка ролей - требуется роль admin или super_admin
+      // Проверка ролей - требуется роль admin (из Auth Service API)
       const roles = (payload.roles as string[]) || [];
       
       const hasAdminRole = roles.some(role => 
-        ['admin', 'super_admin'].includes(role)
+        ['admin', 'moderator'].includes(role)
       );
       
       if (!hasAdminRole) {
@@ -89,7 +89,7 @@ export async function middleware(request: NextRequest) {
             
             // Проверяем роли
             const roles = (payload.roles as string[]) || [];
-            const hasAdminRole = roles.some(role => ['admin', 'super_admin'].includes(role));
+            const hasAdminRole = roles.some(role => ['admin', 'moderator'].includes(role));
             
             if (!hasAdminRole) {
               console.warn('[JWKS] Access denied: user does not have admin role');

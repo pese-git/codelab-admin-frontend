@@ -2,6 +2,7 @@ import type {
   User,
   CreateUserRequest,
   UpdateUserRequest,
+  Role,
 } from './types';
 
 // Типы для Auth Service API
@@ -148,6 +149,19 @@ function transformAuthServiceUser(user: AuthServiceUser): User {
  * Auth Service Client для работы с User Management API
  */
 export const authServiceClient = {
+  /**
+   * Получить список всех доступных ролей
+   */
+  async getRoles() {
+    const url = `${AUTH_SERVICE_URL}/admin/roles`;
+    
+    console.log('[authServiceClient] GET', url);
+
+    const response = await fetchWithAuth<{ roles: Role[] }>(url);
+
+    return response.roles;
+  },
+
   /**
    * Получить список пользователей с пагинацией и фильтрацией
    */

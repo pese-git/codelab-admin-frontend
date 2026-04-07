@@ -21,14 +21,25 @@ export interface User {
 }
 
 /**
- * Роли пользователя в системе
+ * Роли пользователя в системе - соответствуют API
  */
 export enum UserRole {
-  SYSTEM_ADMIN = 'system_admin',
-  USER_MANAGER = 'user_manager',
-  LLM_MANAGER = 'llm_manager',
-  AUDIT_VIEWER = 'audit_viewer',
-  FINANCE_VIEWER = 'finance_viewer',
+  ADMIN = 'admin',
+  MODERATOR = 'moderator',
+  USER = 'user',
+}
+
+/**
+ * Полная информация о роли из Auth Service API
+ */
+export interface Role {
+  id: string;
+  name: string;
+  display_name: string;
+  description: string;
+  system_defined: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 /**

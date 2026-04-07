@@ -19,3 +19,8 @@ export {
   useBlockUser,
   useUnblockUser,
 } from './useUsers';
+
+export {
+  useRoles,
+  transformRolesToSelectOptions,
+} from './useRoles';

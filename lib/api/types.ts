@@ -18,6 +18,7 @@ export type {
   AuditLogFilterParams,
   JWTClaims,
   APIError,
+  Role,
 } from './types/index';
 
 export {
