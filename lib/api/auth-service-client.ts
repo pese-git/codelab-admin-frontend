@@ -124,6 +124,11 @@ async function fetchWithAuth<T>(
  * Преобразование ответа Auth Service в формат приложения
  */
 function transformAuthServiceUser(user: AuthServiceUser): User {
+  // Извлекаем названия ролей из массива объектов ролей
+  // API возвращает: roles: [{id: "...", name: "admin", display_name: "Administrator"}]
+  // Нам нужно: roles: ["admin"]
+  const roles = user.roles?.map(role => role.name) || [];
+
   return {
     id: user.id,
     email: user.email,
@@ -131,7 +136,7 @@ function transformAuthServiceUser(user: AuthServiceUser): User {
     full_name: user.username, // Auth Service не отправляет full_name, используем username
     is_active: user.is_active,
     is_email_confirmed: user.email_confirmed ?? false,
-    roles: [], // будет заполнено из roles array если есть
+    roles: roles as any, // Преобразуем строки в UserRole enum
     created_at: user.created_at,
     updated_at: user.updated_at,
     last_login_at: user.last_login_at,
