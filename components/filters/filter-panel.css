@@ -1,0 +1,77 @@
+.filter-panel-wrapper {
+  width: 100%;
+}
+
+.filter-panel {
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+}
+
+.filter-panel :where(.ant-card-head) {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.filter-panel :where(.ant-card-body) {
+  padding: 16px;
+}
+
+.filter-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.65);
+  margin: 0;
+}
+
+.filter-panel :where(.ant-select),
+.filter-panel :where(.ant-picker) {
+  width: 100%;
+}
+
+.filter-panel :where(.ant-select-selector),
+.filter-panel :where(.ant-picker) {
+  border-color: #d9d9d9 !important;
+  transition: all 0.3s ease;
+}
+
+.filter-panel :where(.ant-select-selector:hover),
+.filter-panel :where(.ant-picker:hover) {
+  border-color: #40a9ff !important;
+}
+
+.filter-panel :where(.ant-select-selector:focus-within),
+.filter-panel :where(.ant-picker:focus-within) {
+  border-color: #1890ff !important;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+@media (max-width: 768px) {
+  .filter-panel :where(.ant-card-head) {
+    padding: 12px;
+  }
+
+  .filter-panel :where(.ant-card-body) {
+    padding: 12px;
+  }
+
+  .filter-panel-header {
+    font-size: 13px;
+    gap: 8px;
+  }
+}

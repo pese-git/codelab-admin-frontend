@@ -1,0 +1,60 @@
+.data-table-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.data-table-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.85);
+  padding: 0 8px;
+}
+
+.data-table {
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+}
+
+.data-table :where(.ant-table) {
+  font-size: 14px;
+}
+
+.data-table :where(.ant-table-thead > tr > th) {
+  background: #fafafa;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.data-table :where(.ant-table-tbody > tr) {
+  transition: background 0.3s ease;
+}
+
+.data-table :where(.ant-table-tbody > tr:hover > td) {
+  background: #fafafa;
+}
+
+.data-table :where(.ant-pagination) {
+  margin-top: 16px;
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .data-table-wrapper {
+    gap: 12px;
+  }
+
+  .data-table :where(.ant-table) {
+    font-size: 12px;
+  }
+
+  .data-table :where(.ant-table-thead > tr > th) {
+    padding: 8px 4px !important;
+  }
+
+  .data-table :where(.ant-table-tbody > tr > td) {
+    padding: 8px 4px !important;
+  }
+}

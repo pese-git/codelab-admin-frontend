@@ -21,7 +21,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https:",
               "font-src 'self' data:",
-              "connect-src 'self' http://localhost:8003 http://localhost:8004 ws://localhost:8004",
+              "connect-src 'self' http://localhost:8000 http://localhost:8001 http://localhost:8003 http://localhost:8004 ws://localhost:8004",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",
@@ -55,6 +55,18 @@ const nextConfig = {
         ],
       },
     ];
+  },
+
+  async rewrites() {
+    return {
+      beforeFiles: [
+        // Проксирование запросов к Auth Service User Management API
+        {
+          source: '/api/v1/auth/admin/users/:path*',
+          destination: 'http://localhost:8000/api/v1/auth/admin/users/:path*',
+        },
+      ],
+    };
   },
 };
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import 'antd/dist/reset.css';
 import './globals.css';
 import { AppProviders } from './providers';
+import { MSWProvider } from './msw-provider';
 
 export const metadata: Metadata = {
   title: 'Codelab Admin',
@@ -20,7 +21,9 @@ export default function RootLayout({
   return (
     <html lang="ru">
       <body>
-        <AppProviders>{children}</AppProviders>
+        <MSWProvider>
+          <AppProviders>{children}</AppProviders>
+        </MSWProvider>
       </body>
     </html>
   );

@@ -1,0 +1,23 @@
+.user-form-card {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.form-section {
+  margin-bottom: 24px;
+}
+
+.form-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.user-form-card .ant-form-item {
+  margin-bottom: 16px;
+}
+
+.user-form-card .ant-divider {
+  margin: 8px 0 16px 0;
+}
